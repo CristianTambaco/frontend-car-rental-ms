@@ -38,35 +38,49 @@ export default function VehiculosModule() {
       const data = await fetchDataBackend(`${apiUrl}/vehiculos`, null, "GET");
       setVehiculos(data);
     } catch (error) {
-      toast.error(error.message);
+      toast.error("Error al obtener los vehículos: " + error.message);
     }
   };
 
-  const handleSave = async (data) => {
-    try {
-      if (editingId) {
-        await fetchDataBackend(`${apiUrl}/vehiculos/${editingId}`, data, "PUT");
-        toast.success("Vehículo actualizado exitosamente");
-      } else {
-        await fetchDataBackend(`${apiUrl}/vehiculos`, data, "POST");
-        toast.success("Vehículo creado exitosamente");
-      }
-      resetForm();
-      fetchVehiculos();
-    } catch (error) {
-      toast.error(error.message);
+const handleSave = async (data) => {
+  try {
+    const payload = {
+      ...data,
+      anioFabricacion: String(data.anioFabricacion),
+      kilometraje: String(data.kilometraje),
+    };
+
+    if (editingId) {
+      await fetchDataBackend(
+        `${apiUrl}/vehiculos/${editingId}`,
+        payload,
+        "PUT"
+      );
+      toast.success("Vehículo actualizado exitosamente");
+    } else {
+      await fetchDataBackend(`${apiUrl}/vehiculos`, payload, "POST");
+      toast.success("Vehículo creado exitosamente");
     }
-  };
+
+    resetForm();
+    fetchVehiculos();
+  } catch (error) {
+    toast.error("Error al guardar el vehículo: " + error.message);
+  }
+};
 
   const handleEdit = (vehiculo) => {
     setEditingId(vehiculo.id);
+
     reset({
       marca: vehiculo.marca,
       modelo: vehiculo.modelo,
-      anio: vehiculo.anio,
+      anioFabricacion: vehiculo.anioFabricacion,
       placa: vehiculo.placa,
-      precioDiario: vehiculo.precioDiario,
-      disponible: vehiculo.disponible,
+      color: vehiculo.color,
+      tipoVehiculo: vehiculo.tipoVehiculo,
+      kilometraje: vehiculo.kilometraje,
+      descripcion: vehiculo.descripcion,
     });
     setIsModalOpen(true);
   };
@@ -86,11 +100,10 @@ export default function VehiculosModule() {
       toast.success("Vehículo eliminado exitosamente");
       fetchVehiculos();
     } catch (error) {
-      if (error.response && error.response.status === 409) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error(error.message);
-      }
+      const message =
+        error.response?.data?.message ||
+        "Error al eliminar el vehículo: " + error.message;
+      toast.error(message);
     } finally {
       setShowDeleteModal(false);
       setVehicleToDeleteId(null);
@@ -106,10 +119,12 @@ export default function VehiculosModule() {
     reset({
       marca: "",
       modelo: "",
-      anio: "",
+      anioFabricacion: "",
       placa: "",
-      precioDiario: "",
-      disponible: true,
+      color: "",
+      tipoVehiculo: "",
+      kilometraje: "",
+      descripcion: "",
     });
     setEditingId(null);
     setIsModalOpen(false);
@@ -188,14 +203,14 @@ export default function VehiculosModule() {
                 )}
               </div>
 
-              {/* Campo Año */}
+              {/* Campo Año de Fabricación */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Año
+                  Año de Fabricación
                 </label>
                 <input
                   type="number"
-                  {...register("anio", {
+                  {...register("anioFabricacion", {
                     required: "El año es requerido.",
                     min: { value: 1900, message: "Año inválido." },
                     max: {
@@ -204,12 +219,14 @@ export default function VehiculosModule() {
                     },
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.anio ? "border-red-500" : "border-gray-300"
+                    errors.anioFabricacion
+                      ? "border-red-500"
+                      : "border-gray-300"
                   }`}
                 />
-                {errors.anio && (
+                {errors.anioFabricacion && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.anio.message}
+                    {errors.anioFabricacion.message}
                   </p>
                 )}
               </div>
@@ -235,39 +252,83 @@ export default function VehiculosModule() {
                 )}
               </div>
 
-              {/* Campo Precio Diario */}
+              {/* Campo Color */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Precio Diario
+                  Color
                 </label>
                 <input
-                  type="number"
-                  step="0.01"
-                  {...register("precioDiario", {
-                    required: "El precio es requerido.",
-                    min: { value: 0, message: "El precio debe ser positivo." },
+                  type="text"
+                  {...register("color", {
+                    required: "El color es requerido.",
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.precioDiario ? "border-red-500" : "border-gray-300"
+                    errors.color ? "border-red-500" : "border-gray-300"
                   }`}
                 />
-                {errors.precioDiario && (
+                {errors.color && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.precioDiario.message}
+                    {errors.color.message}
                   </p>
                 )}
               </div>
 
-              {/* Campo Disponible */}
-              <div className="flex items-center gap-2 mt-6">
-                <input
-                  type="checkbox"
-                  {...register("disponible")}
-                  className="form-checkbox h-5 w-5 text-blue-600 rounded"
-                />
-                <label className="text-sm font-medium text-gray-700">
-                  Disponible
+              {/* Campo Tipo de Vehículo */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Tipo de Vehículo
                 </label>
+                <input
+                  type="text"
+                  {...register("tipoVehiculo", {
+                    required: "El tipo de vehículo es requerido.",
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.tipoVehiculo ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.tipoVehiculo && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.tipoVehiculo.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Campo Kilometraje */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Kilometraje
+                </label>
+                <input
+                  type="number"
+                  {...register("kilometraje", {
+                    required: "El kilometraje es requerido.",
+                    min: {
+                      value: 0,
+                      message: "El kilometraje debe ser positivo.",
+                    },
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.kilometraje ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.kilometraje && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.kilometraje.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Campo Descripción */}
+              <div className="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Descripción
+                </label>
+                <textarea
+                  {...register("descripcion")}
+                  rows="3"
+                  className="p-2 border border-gray-300 rounded-md"
+                ></textarea>
               </div>
 
               <div className="md:col-span-2 lg:col-span-3 flex justify-end gap-2 mt-4">
@@ -302,13 +363,19 @@ export default function VehiculosModule() {
                 Modelo
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                Año
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Placa
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Precio Diario
+                Color
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Disponible
+                Tipo
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                Kilometraje
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Acciones
@@ -325,13 +392,19 @@ export default function VehiculosModule() {
                   {vehiculo.modelo}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                  {vehiculo.anioFabricacion}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
                   {vehiculo.placa}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  ${vehiculo.precioDiario}
+                  {vehiculo.color}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {vehiculo.disponible ? "Sí" : "No"}
+                  {vehiculo.tipoVehiculo}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                  {vehiculo.kilometraje}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <div className="flex gap-2">
