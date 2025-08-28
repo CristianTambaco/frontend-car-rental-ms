@@ -41,8 +41,8 @@ frontend-webapp-main/
 
 1. **Clonar el repositorio (ejemplo)**    
    ```bash
-   git clone https://github.com/usuario/frontend-caso2.git
-   cd frontend-caso2
+   git clone https://github.com/CristianTambaco/frontend-car-rental-ms.git
+   cd frontend-car-rental-ms
    ```
 
 2. **Instalar dependencias**  
