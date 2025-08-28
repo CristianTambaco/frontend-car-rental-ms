@@ -11,19 +11,17 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 
-export default function MatriculasModule() {
-  const [matriculas, setMatriculas] = useState([]);
-  const [estudiantes, setEstudiantes] = useState([]);
-  const [materias, setMaterias] = useState([]);
+export default function ClientesModule() {
+  const [clientes, setClientes] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [matriculaToDeleteId, setMatriculaToDeleteId] = useState(null);
+  const [clientToDeleteId, setClientToDeleteId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const { fetchDataBackend } = useFetch();
 
   const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
-  // Configuración de react-hook-form para la validación del formulario
+  // Configuración de react-hook-form
   const {
     register,
     handleSubmit,
@@ -32,22 +30,13 @@ export default function MatriculasModule() {
   } = useForm();
 
   useEffect(() => {
-    fetchData();
+    fetchClientes();
   }, []);
 
-  const fetchData = async () => {
+  const fetchClientes = async () => {
     try {
-      // Obtener todas las matrículas, estudiantes y materias
-      const [matriculasData, estudiantesData, materiasData] = await Promise.all(
-        [
-          fetchDataBackend(`${apiUrl}/matriculas`, null, "GET"),
-          fetchDataBackend(`${apiUrl}/estudiantes`, null, "GET"),
-          fetchDataBackend(`${apiUrl}/materias`, null, "GET"),
-        ]
-      );
-      setMatriculas(matriculasData);
-      setEstudiantes(estudiantesData);
-      setMaterias(materiasData);
+      const data = await fetchDataBackend(`${apiUrl}/clientes`, null, "GET");
+      setClientes(data);
     } catch (error) {
       toast.error(error.message);
     }
@@ -55,87 +44,99 @@ export default function MatriculasModule() {
 
   const handleSave = async (data) => {
     try {
-      // Convertir campos numéricos de string a number antes de enviar
-      const payload = {
-        ...data,
-        codigo: Number(data.codigo),
-        estudianteId: Number(data.estudianteId),
-        materiaId: Number(data.materiaId),
-      };
-
       if (editingId) {
-        await fetchDataBackend(
-          `${apiUrl}/matriculas/${editingId}`,
-          payload,
-          "PUT"
-        );
-        toast.success("Matrícula actualizada exitosamente");
+        await fetchDataBackend(`${apiUrl}/clientes/${editingId}`, data, "PUT");
+        toast.success("Cliente actualizado exitosamente");
       } else {
-        await fetchDataBackend(`${apiUrl}/matriculas`, payload, "POST");
-        toast.success("Matrícula creada exitosamente");
+        await fetchDataBackend(`${apiUrl}/clientes`, data, "POST");
+        toast.success("Cliente creado exitosamente");
       }
       resetForm();
-      fetchData();
+      fetchClientes();
     } catch (error) {
       toast.error(error.message);
     }
   };
 
-  const handleEdit = (matricula) => {
-    setEditingId(matricula.id);
-    // Usar reset para precargar los datos de la matrícula en el formulario
+  const handleEdit = (cliente) => {
+    setEditingId(cliente.id);
     reset({
-      codigo: matricula.codigo,
-      descripcion: matricula.descripcion,
-      estudianteId: matricula.estudianteId.toString(),
-      materiaId: matricula.materiaId.toString(),
+      nombre: cliente.nombre,
+      apellido: cliente.apellido,
+      cedula: cliente.cedula,
+      fechaNacimiento: cliente.fechaNacimiento.split("T")[0],
+      ciudad: cliente.ciudad,
+      direccion: cliente.direccion,
+      telefono: cliente.telefono,
+      email: cliente.email,
     });
     setIsModalOpen(true);
   };
 
   const handleDeleteClick = (id) => {
-    setMatriculaToDeleteId(id);
+    setClientToDeleteId(id);
     setShowDeleteModal(true);
   };
 
   const confirmDelete = async () => {
     try {
       await fetchDataBackend(
-        `${apiUrl}/matriculas/${matriculaToDeleteId}`,
+        `${apiUrl}/clientes/${clientToDeleteId}`,
         null,
         "DELETE"
       );
-      toast.success("Matrícula eliminada exitosamente");
-      fetchData();
+      toast.success("Cliente eliminado exitosamente");
+      fetchClientes();
     } catch (error) {
-      toast.error(error.message);
+      if (error.response && error.response.status === 409) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error(error.message);
+      }
     } finally {
-      // Cerrar el modal de eliminación y limpiar el estado
       setShowDeleteModal(false);
-      setMatriculaToDeleteId(null);
+      setClientToDeleteId(null);
     }
   };
 
   const cancelDelete = () => {
     setShowDeleteModal(false);
-    setMatriculaToDeleteId(null);
+    setClientToDeleteId(null);
   };
 
   const resetForm = () => {
     reset({
-      codigo: "",
-      descripcion: "",
-      estudianteId: "",
-      materiaId: "",
+      nombre: "",
+      apellido: "",
+      cedula: "",
+      fechaNacimiento: "",
+      ciudad: "",
+      direccion: "",
+      telefono: "",
+      email: "",
     });
     setEditingId(null);
     setIsModalOpen(false);
   };
 
+  const handleNumericInput = (e) => {
+    const isNumberKey = /^[0-9]$/.test(e.key);
+    const isControlKey = [
+      "Backspace",
+      "Delete",
+      "ArrowLeft",
+      "ArrowRight",
+      "Tab",
+    ].includes(e.key);
+    if (!isNumberKey && !isControlKey) {
+      e.preventDefault();
+    }
+  };
+
   return (
     <div className="p-6 bg-white rounded-lg shadow-lg">
       <h2 className="text-2xl font-bold text-gray-800 mb-6">
-        Gestión de Matrículas
+        Gestión de Clientes
       </h2>
 
       {/* Botón para abrir el modal de creación */}
@@ -148,122 +149,206 @@ export default function MatriculasModule() {
           }}
           className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium"
         >
-          <FaPlus /> Nueva Matrícula
+          <FaPlus /> Nuevo Cliente
         </button>
       </div>
 
       {/* Modal para el formulario */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50">
-          <div className="relative bg-white p-6 rounded-lg shadow-xl max-w-lg w-full">
+          <div className="relative bg-white p-6 rounded-lg shadow-xl max-w-2xl w-full">
             <h3 className="text-xl font-bold text-gray-800 mb-4">
-              {editingId ? "Editar Matrícula" : "Crear Nueva Matrícula"}
+              {editingId ? "Editar Cliente" : "Crear Nuevo Cliente"}
             </h3>
             <form
               onSubmit={handleSubmit(handleSave)}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
             >
-              {/* Campo Código */}
+              {/* Campo Nombre */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Código
+                  Nombre
                 </label>
                 <input
                   type="text"
-                  {...register("codigo", {
-                    required: "El código es requerido.",
+                  {...register("nombre", {
+                    required: "El nombre es requerido.",
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.nombre ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.nombre && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.nombre.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Campo Apellido */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Apellido
+                </label>
+                <input
+                  type="text"
+                  {...register("apellido", {
+                    required: "El apellido es requerido.",
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.apellido ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.apellido && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.apellido.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Campo Cédula */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Cédula
+                </label>
+                <input
+                  type="text"
+                  {...register("cedula", {
+                    required: "La cédula es requerida.",
                     pattern: {
-                      value: /^[0-9]+$/,
+                      value: /^\d+$/,
                       message: "Solo se permiten números.",
                     },
                   })}
+                  onKeyDown={handleNumericInput}
                   className={`p-2 border rounded-md ${
-                    errors.codigo ? "border-red-500" : "border-gray-300"
+                    errors.cedula ? "border-red-500" : "border-gray-300"
                   }`}
                 />
-                {errors.codigo && (
+                {errors.cedula && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.codigo.message}
+                    {errors.cedula.message}
                   </p>
                 )}
               </div>
 
-              {/* Campo Descripción */}
+              {/* Campo Fecha de Nacimiento */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Descripción
+                  Fecha de Nacimiento
+                </label>
+                <input
+                  type="date"
+                  {...register("fechaNacimiento", {
+                    required: "La fecha de nacimiento es requerida.",
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.fechaNacimiento
+                      ? "border-red-500"
+                      : "border-gray-300"
+                  }`}
+                />
+                {errors.fechaNacimiento && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.fechaNacimiento.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Campo Ciudad */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Ciudad
                 </label>
                 <input
                   type="text"
-                  {...register("descripcion", {
-                    required: "La descripción es requerida.",
+                  {...register("ciudad", {
+                    required: "La ciudad es requerida.",
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.descripcion ? "border-red-500" : "border-gray-300"
+                    errors.ciudad ? "border-red-500" : "border-gray-300"
                   }`}
                 />
-                {errors.descripcion && (
+                {errors.ciudad && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.descripcion.message}
+                    {errors.ciudad.message}
                   </p>
                 )}
               </div>
 
-              {/* Campo Estudiante */}
+              {/* Campo Dirección */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Estudiante
+                  Dirección
                 </label>
-                <select
-                  {...register("estudianteId", {
-                    required: "El estudiante es requerido.",
+                <input
+                  type="text"
+                  {...register("direccion", {
+                    required: "La dirección es requerida.",
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.estudianteId ? "border-red-500" : "border-gray-300"
+                    errors.direccion ? "border-red-500" : "border-gray-300"
                   }`}
-                >
-                  <option value="">Seleccione un estudiante</option>
-                  {estudiantes.map((est) => (
-                    <option key={est.id} value={est.id}>
-                      {est.nombre} {est.apellido}
-                    </option>
-                  ))}
-                </select>
-                {errors.estudianteId && (
+                />
+                {errors.direccion && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.estudianteId.message}
+                    {errors.direccion.message}
                   </p>
                 )}
               </div>
 
-              {/* Campo Materia */}
+              {/* Campo Teléfono */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Materia
+                  Teléfono
                 </label>
-                <select
-                  {...register("materiaId", {
-                    required: "La materia es requerida.",
+                <input
+                  type="text"
+                  {...register("telefono", {
+                    required: "El teléfono es requerido.",
+                    pattern: {
+                      value: /^\d+$/,
+                      message: "Solo se permiten números.",
+                    },
                   })}
+                  onKeyDown={handleNumericInput}
                   className={`p-2 border rounded-md ${
-                    errors.materiaId ? "border-red-500" : "border-gray-300"
+                    errors.telefono ? "border-red-500" : "border-gray-300"
                   }`}
-                >
-                  <option value="">Seleccione una materia</option>
-                  {materias.map((mat) => (
-                    <option key={mat.id} value={mat.id}>
-                      {mat.nombre} ({mat.codigo})
-                    </option>
-                  ))}
-                </select>
-                {errors.materiaId && (
+                />
+                {errors.telefono && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.materiaId.message}
+                    {errors.telefono.message}
                   </p>
                 )}
               </div>
 
-              <div className="md:col-span-2 flex justify-end gap-2 mt-4">
+              {/* Campo Email */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  {...register("email", {
+                    required: "El email es requerido.",
+                    pattern: {
+                      value: /^\S+@\S+$/i,
+                      message: "Formato de email inválido.",
+                    },
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.email ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.email && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.email.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="md:col-span-2 lg:col-span-3 flex justify-end gap-2 mt-4">
                 <button
                   type="submit"
                   className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 font-medium transition-colors"
@@ -283,22 +368,22 @@ export default function MatriculasModule() {
         </div>
       )}
 
-      {/* Tabla de Matrículas */}
+      {/* Tabla de Clientes */}
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
           <thead className="bg-gray-100 border-b">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Código
+                Nombre
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Estudiante
+                Apellido
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Materia
+                Cédula
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Descripción
+                Email
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Acciones
@@ -306,30 +391,30 @@ export default function MatriculasModule() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {matriculas.map((matricula) => (
-              <tr key={matricula.id} className="hover:bg-gray-50">
+            {clientes.map((cliente) => (
+              <tr key={cliente.id} className="hover:bg-gray-50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {matricula.codigo}
+                  {cliente.nombre}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {matricula.estudiante.nombre} {matricula.estudiante.apellido}
+                  {cliente.apellido}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {matricula.materia.nombre} ({matricula.materia.codigo})
+                  {cliente.cedula}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {matricula.descripcion}
+                  {cliente.email}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <div className="flex gap-2">
                     <button
-                      onClick={() => handleEdit(matricula)}
+                      onClick={() => handleEdit(cliente)}
                       className="text-blue-600 hover:text-blue-900 transition-colors"
                     >
                       <FaEdit />
                     </button>
                     <button
-                      onClick={() => handleDeleteClick(matricula.id)}
+                      onClick={() => handleDeleteClick(cliente.id)}
                       className="text-red-600 hover:text-red-900 transition-colors"
                     >
                       <FaTrash />
@@ -352,7 +437,7 @@ export default function MatriculasModule() {
                 Confirmar Eliminación
               </h3>
               <p className="text-gray-600 mb-4">
-                ¿Estás seguro de que quieres eliminar esta matrícula?
+                ¿Estás seguro de que quieres eliminar este cliente?
               </p>
               <div className="flex gap-4">
                 <button

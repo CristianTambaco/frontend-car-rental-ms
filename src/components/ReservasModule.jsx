@@ -11,17 +11,18 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 
-export default function MateriasModule() {
-  const [materias, setMaterias] = useState([]);
+export default function ReservasModule() {
+  const [reservas, setReservas] = useState([]);
+  const [clientes, setClientes] = useState([]);
+  const [vehiculos, setVehiculos] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [materiaToDeleteId, setMateriaToDeleteId] = useState(null);
+  const [reservationToDeleteId, setReservationToDeleteId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const { fetchDataBackend } = useFetch();
 
   const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
-  // Configuración de react-hook-form
   const {
     register,
     handleSubmit,
@@ -30,13 +31,33 @@ export default function MateriasModule() {
   } = useForm();
 
   useEffect(() => {
-    fetchMaterias();
+    fetchReservas();
+    fetchClientes();
+    fetchVehiculos();
   }, []);
 
-  const fetchMaterias = async () => {
+  const fetchReservas = async () => {
     try {
-      const data = await fetchDataBackend(`${apiUrl}/materias`, null, "GET");
-      setMaterias(data);
+      const data = await fetchDataBackend(`${apiUrl}/reservas`, null, "GET");
+      setReservas(data);
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const fetchClientes = async () => {
+    try {
+      const data = await fetchDataBackend(`${apiUrl}/clientes`, null, "GET");
+      setClientes(data);
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const fetchVehiculos = async () => {
+    try {
+      const data = await fetchDataBackend(`${apiUrl}/vehiculos`, null, "GET");
+      setVehiculos(data);
     } catch (error) {
       toast.error(error.message);
     }
@@ -44,73 +65,100 @@ export default function MateriasModule() {
 
   const handleSave = async (data) => {
     try {
+      // Formatear las fechas a ISO 8601
+      const formattedData = {
+        ...data,
+        fechaInicio: new Date(data.fechaInicio).toISOString(),
+        fechaFin: new Date(data.fechaFin).toISOString(),
+      };
+
       if (editingId) {
-        await fetchDataBackend(`${apiUrl}/materias/${editingId}`, data, "PUT");
-        toast.success("Materia actualizada exitosamente");
+        await fetchDataBackend(
+          `${apiUrl}/reservas/${editingId}`,
+          formattedData,
+          "PUT"
+        );
+        toast.success("Reserva actualizada exitosamente");
       } else {
-        await fetchDataBackend(`${apiUrl}/materias`, data, "POST");
-        toast.success("Materia creada exitosamente");
+        await fetchDataBackend(`${apiUrl}/reservas`, formattedData, "POST");
+        toast.success("Reserva creada exitosamente");
       }
       resetForm();
-      fetchMaterias();
+      fetchReservas();
     } catch (error) {
       toast.error(error.message);
     }
   };
 
-  const handleEdit = (materia) => {
-    setEditingId(materia.id);
+  const handleEdit = (reserva) => {
+    setEditingId(reserva.id);
     reset({
-      nombre: materia.nombre,
-      codigo: materia.codigo,
-      descripcion: materia.descripcion,
-      creditos: materia.creditos.toString(),
+      fechaInicio: reserva.fechaInicio.split("T")[0],
+      fechaFin: reserva.fechaFin.split("T")[0],
+      clienteId: reserva.clienteId,
+      vehiculoId: reserva.vehiculoId,
     });
     setIsModalOpen(true);
   };
 
   const handleDeleteClick = (id) => {
-    setMateriaToDeleteId(id);
+    setReservationToDeleteId(id);
     setShowDeleteModal(true);
   };
 
   const confirmDelete = async () => {
     try {
       await fetchDataBackend(
-        `${apiUrl}/materias/${materiaToDeleteId}`,
+        `${apiUrl}/reservas/${reservationToDeleteId}`,
         null,
         "DELETE"
       );
-      toast.success("Materia eliminada exitosamente");
-      fetchMaterias();
+      toast.success("Reserva eliminada exitosamente");
+      fetchReservas();
     } catch (error) {
-      toast.error(error.message);
+      if (error.response && error.response.status === 409) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error(error.message);
+      }
     } finally {
       setShowDeleteModal(false);
-      setMateriaToDeleteId(null);
+      setReservationToDeleteId(null);
     }
   };
 
   const cancelDelete = () => {
     setShowDeleteModal(false);
-    setMateriaToDeleteId(null);
+    setReservationToDeleteId(null);
   };
 
   const resetForm = () => {
     reset({
-      nombre: "",
-      codigo: "",
-      descripcion: "",
-      creditos: "",
+      fechaInicio: "",
+      fechaFin: "",
+      clienteId: "",
+      vehiculoId: "",
     });
     setEditingId(null);
     setIsModalOpen(false);
   };
 
+  const getClientName = (id) => {
+    const cliente = clientes.find((c) => c.id === id);
+    return cliente ? `${cliente.nombre} ${cliente.apellido}` : "Desconocido";
+  };
+
+  const getVehicleInfo = (id) => {
+    const vehiculo = vehiculos.find((v) => v.id === id);
+    return vehiculo
+      ? `${vehiculo.marca} ${vehiculo.modelo} (${vehiculo.placa})`
+      : "Desconocido";
+  };
+
   return (
     <div className="p-6 bg-white rounded-lg shadow-lg">
       <h2 className="text-2xl font-bold text-gray-800 mb-6">
-        Gestión de Materias
+        Gestión de Reservas
       </h2>
 
       {/* Botón para abrir el modal de creación */}
@@ -123,100 +171,118 @@ export default function MateriasModule() {
           }}
           className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium"
         >
-          <FaPlus /> Nueva Materia
+          <FaPlus /> Nueva Reserva
         </button>
       </div>
 
       {/* Modal para el formulario */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50">
-          <div className="relative bg-white p-6 rounded-lg shadow-xl max-w-lg w-full">
+          <div className="relative bg-white p-6 rounded-lg shadow-xl max-w-2xl w-full">
             <h3 className="text-xl font-bold text-gray-800 mb-4">
-              {editingId ? "Editar Materia" : "Crear Nueva Materia"}
+              {editingId ? "Editar Reserva" : "Crear Nueva Reserva"}
             </h3>
             <form
               onSubmit={handleSubmit(handleSave)}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
             >
-              {/* Campo Nombre */}
+              {/* Campo Fecha de Inicio */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Nombre
+                  Fecha de Inicio
                 </label>
                 <input
-                  type="text"
-                  {...register("nombre", {
-                    required: "El nombre es requerido.",
+                  type="date"
+                  {...register("fechaInicio", {
+                    required: "La fecha de inicio es requerida.",
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.nombre ? "border-red-500" : "border-gray-300"
+                    errors.fechaInicio ? "border-red-500" : "border-gray-300"
                   }`}
                 />
-                {errors.nombre && (
+                {errors.fechaInicio && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.nombre.message}
+                    {errors.fechaInicio.message}
                   </p>
                 )}
               </div>
 
-              {/* Campo Código */}
+              {/* Campo Fecha de Fin */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Código
+                  Fecha de Fin
                 </label>
                 <input
-                  type="text"
-                  {...register("codigo", {
-                    required: "El código es requerido.",
+                  type="date"
+                  {...register("fechaFin", {
+                    required: "La fecha de fin es requerida.",
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.codigo ? "border-red-500" : "border-gray-300"
+                    errors.fechaFin ? "border-red-500" : "border-gray-300"
                   }`}
                 />
-                {errors.codigo && (
+                {errors.fechaFin && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.codigo.message}
+                    {errors.fechaFin.message}
                   </p>
                 )}
               </div>
 
-              {/* Campo Descripción */}
-              <div className="flex flex-col md:col-span-2">
-                <label className="text-sm font-medium text-gray-700 mb-1">
-                  Descripción
-                </label>
-                <textarea
-                  {...register("descripcion")}
-                  className="p-2 border rounded-md focus:ring-blue-500 focus:border-blue-500"
-                ></textarea>
-              </div>
-
-              {/* Campo Créditos */}
+              {/* Campo Cliente */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Créditos
+                  Cliente
                 </label>
-                <input
-                  type="text"
-                  {...register("creditos", {
-                    required: "Los créditos son requeridos.",
-                    pattern: {
-                      value: /^[0-9]+$/,
-                      message: "Solo se permiten números.",
-                    },
+                <select
+                  {...register("clienteId", {
+                    required: "El cliente es requerido.",
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.creditos ? "border-red-500" : "border-gray-300"
+                    errors.clienteId ? "border-red-500" : "border-gray-300"
                   }`}
-                />
-                {errors.creditos && (
+                >
+                  <option value="">Selecciona un cliente</option>
+                  {clientes.map((cliente) => (
+                    <option key={cliente.id} value={cliente.id}>
+                      {cliente.nombre} {cliente.apellido}
+                    </option>
+                  ))}
+                </select>
+                {errors.clienteId && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.creditos.message}
+                    {errors.clienteId.message}
                   </p>
                 )}
               </div>
 
-              <div className="md:col-span-2 flex justify-end gap-2 mt-4">
+              {/* Campo Vehículo */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Vehículo
+                </label>
+                <select
+                  {...register("vehiculoId", {
+                    required: "El vehículo es requerido.",
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.vehiculoId ? "border-red-500" : "border-gray-300"
+                  }`}
+                >
+                  <option value="">Selecciona un vehículo</option>
+                  {vehiculos.map((vehiculo) => (
+                    <option key={vehiculo.id} value={vehiculo.id}>
+                      {vehiculo.marca} {vehiculo.modelo} ({vehiculo.placa})
+                    </option>
+                  ))}
+                </select>
+                {errors.vehiculoId && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.vehiculoId.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="md:col-span-2 lg:col-span-3 flex justify-end gap-2 mt-4">
                 <button
                   type="submit"
                   className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 font-medium transition-colors"
@@ -226,7 +292,7 @@ export default function MateriasModule() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="flex items-center gap-2 bg-gray-400 text-white px-4 py-2 rounded-md hover:bg-gray-500 transition-colors font-medium"
+                  className="flex items-center gap-2 bg-gray-400 text-white px-4 py-2 rounded-md hover:bg-gray-500 font-medium transition-colors"
                 >
                   <FaTimes /> Cancelar
                 </button>
@@ -236,19 +302,22 @@ export default function MateriasModule() {
         </div>
       )}
 
-      {/* Tabla de Materias */}
+      {/* Tabla de Reservas */}
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
           <thead className="bg-gray-100 border-b">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Nombre
+                Cliente
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Código
+                Vehículo
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Créditos
+                Fecha de Inicio
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                Fecha de Fin
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Acciones
@@ -256,27 +325,30 @@ export default function MateriasModule() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {materias.map((materia) => (
-              <tr key={materia.id} className="hover:bg-gray-50">
+            {reservas.map((reserva) => (
+              <tr key={reserva.id} className="hover:bg-gray-50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {materia.nombre}
+                  {getClientName(reserva.clienteId)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {materia.codigo}
+                  {getVehicleInfo(reserva.vehiculoId)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {materia.creditos}
+                  {new Date(reserva.fechaInicio).toLocaleDateString()}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                  {new Date(reserva.fechaFin).toLocaleDateString()}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <div className="flex gap-2">
                     <button
-                      onClick={() => handleEdit(materia)}
+                      onClick={() => handleEdit(reserva)}
                       className="text-blue-600 hover:text-blue-900 transition-colors"
                     >
                       <FaEdit />
                     </button>
                     <button
-                      onClick={() => handleDeleteClick(materia.id)}
+                      onClick={() => handleDeleteClick(reserva.id)}
                       className="text-red-600 hover:text-red-900 transition-colors"
                     >
                       <FaTrash />
@@ -299,7 +371,7 @@ export default function MateriasModule() {
                 Confirmar Eliminación
               </h3>
               <p className="text-gray-600 mb-4">
-                ¿Estás seguro de que quieres eliminar esta materia?
+                ¿Estás seguro de que quieres eliminar esta reserva?
               </p>
               <div className="flex gap-4">
                 <button

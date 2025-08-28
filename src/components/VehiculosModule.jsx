@@ -11,11 +11,11 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 
-export default function EstudiantesModule() {
-  const [estudiantes, setEstudiantes] = useState([]);
+export default function VehiculosModule() {
+  const [vehiculos, setVehiculos] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [studentToDeleteId, setStudentToDeleteId] = useState(null);
+  const [vehicleToDeleteId, setVehicleToDeleteId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const { fetchDataBackend } = useFetch();
 
@@ -30,13 +30,13 @@ export default function EstudiantesModule() {
   } = useForm();
 
   useEffect(() => {
-    fetchEstudiantes();
+    fetchVehiculos();
   }, []);
 
-  const fetchEstudiantes = async () => {
+  const fetchVehiculos = async () => {
     try {
-      const data = await fetchDataBackend(`${apiUrl}/estudiantes`, null, "GET");
-      setEstudiantes(data);
+      const data = await fetchDataBackend(`${apiUrl}/vehiculos`, null, "GET");
+      setVehiculos(data);
     } catch (error) {
       toast.error(error.message);
     }
@@ -45,52 +45,46 @@ export default function EstudiantesModule() {
   const handleSave = async (data) => {
     try {
       if (editingId) {
-        await fetchDataBackend(
-          `${apiUrl}/estudiantes/${editingId}`,
-          data,
-          "PUT"
-        );
-        toast.success("Estudiante actualizado exitosamente");
+        await fetchDataBackend(`${apiUrl}/vehiculos/${editingId}`, data, "PUT");
+        toast.success("Vehículo actualizado exitosamente");
       } else {
-        await fetchDataBackend(`${apiUrl}/estudiantes`, data, "POST");
-        toast.success("Estudiante creado exitosamente");
+        await fetchDataBackend(`${apiUrl}/vehiculos`, data, "POST");
+        toast.success("Vehículo creado exitosamente");
       }
       resetForm();
-      fetchEstudiantes();
+      fetchVehiculos();
     } catch (error) {
       toast.error(error.message);
     }
   };
 
-  const handleEdit = (estudiante) => {
-    setEditingId(estudiante.id);
+  const handleEdit = (vehiculo) => {
+    setEditingId(vehiculo.id);
     reset({
-      nombre: estudiante.nombre,
-      apellido: estudiante.apellido,
-      cedula: estudiante.cedula,
-      fechaNacimiento: estudiante.fechaNacimiento,
-      ciudad: estudiante.ciudad,
-      direccion: estudiante.direccion,
-      telefono: estudiante.telefono,
-      email: estudiante.email,
+      marca: vehiculo.marca,
+      modelo: vehiculo.modelo,
+      anio: vehiculo.anio,
+      placa: vehiculo.placa,
+      precioDiario: vehiculo.precioDiario,
+      disponible: vehiculo.disponible,
     });
     setIsModalOpen(true);
   };
 
   const handleDeleteClick = (id) => {
-    setStudentToDeleteId(id);
+    setVehicleToDeleteId(id);
     setShowDeleteModal(true);
   };
 
   const confirmDelete = async () => {
     try {
       await fetchDataBackend(
-        `${apiUrl}/estudiantes/${studentToDeleteId}`,
+        `${apiUrl}/vehiculos/${vehicleToDeleteId}`,
         null,
         "DELETE"
       );
-      toast.success("Estudiante eliminado exitosamente");
-      fetchEstudiantes();
+      toast.success("Vehículo eliminado exitosamente");
+      fetchVehiculos();
     } catch (error) {
       if (error.response && error.response.status === 409) {
         toast.error(error.response.data.message);
@@ -99,49 +93,32 @@ export default function EstudiantesModule() {
       }
     } finally {
       setShowDeleteModal(false);
-      setStudentToDeleteId(null);
+      setVehicleToDeleteId(null);
     }
   };
 
   const cancelDelete = () => {
     setShowDeleteModal(false);
-    setStudentToDeleteId(null);
+    setVehicleToDeleteId(null);
   };
 
   const resetForm = () => {
     reset({
-      nombre: "",
-      apellido: "",
-      cedula: "",
-      fechaNacimiento: "",
-      ciudad: "",
-      direccion: "",
-      telefono: "",
-      email: "",
+      marca: "",
+      modelo: "",
+      anio: "",
+      placa: "",
+      precioDiario: "",
+      disponible: true,
     });
     setEditingId(null);
     setIsModalOpen(false);
   };
 
-  // Función para prevenir caracteres no numéricos en los campos de teléfono y cédula
-  const handleNumericInput = (e) => {
-    const isNumberKey = /^[0-9]$/.test(e.key);
-    const isControlKey = [
-      "Backspace",
-      "Delete",
-      "ArrowLeft",
-      "ArrowRight",
-      "Tab",
-    ].includes(e.key);
-    if (!isNumberKey && !isControlKey) {
-      e.preventDefault();
-    }
-  };
-
   return (
     <div className="p-6 bg-white rounded-lg shadow-lg">
       <h2 className="text-2xl font-bold text-gray-800 mb-6">
-        Gestión de Estudiantes
+        Gestión de Vehículos
       </h2>
 
       {/* Botón para abrir el modal de creación */}
@@ -154,7 +131,7 @@ export default function EstudiantesModule() {
           }}
           className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium"
         >
-          <FaPlus /> Nuevo Estudiante
+          <FaPlus /> Nuevo Vehículo
         </button>
       </div>
 
@@ -163,194 +140,134 @@ export default function EstudiantesModule() {
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50">
           <div className="relative bg-white p-6 rounded-lg shadow-xl max-w-2xl w-full">
             <h3 className="text-xl font-bold text-gray-800 mb-4">
-              {editingId ? "Editar Estudiante" : "Crear Nuevo Estudiante"}
+              {editingId ? "Editar Vehículo" : "Crear Nuevo Vehículo"}
             </h3>
             <form
               onSubmit={handleSubmit(handleSave)}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
             >
-              {/* Campo Nombre */}
+              {/* Campo Marca */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Nombre
+                  Marca
                 </label>
                 <input
                   type="text"
-                  {...register("nombre", {
-                    required: "El nombre es requerido.",
+                  {...register("marca", {
+                    required: "La marca es requerida.",
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.nombre ? "border-red-500" : "border-gray-300"
+                    errors.marca ? "border-red-500" : "border-gray-300"
                   }`}
                 />
-                {errors.nombre && (
+                {errors.marca && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.nombre.message}
+                    {errors.marca.message}
                   </p>
                 )}
               </div>
 
-              {/* Campo Apellido */}
+              {/* Campo Modelo */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Apellido
+                  Modelo
                 </label>
                 <input
                   type="text"
-                  {...register("apellido", {
-                    required: "El apellido es requerido.",
+                  {...register("modelo", {
+                    required: "El modelo es requerido.",
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.apellido ? "border-red-500" : "border-gray-300"
+                    errors.modelo ? "border-red-500" : "border-gray-300"
                   }`}
                 />
-                {errors.apellido && (
+                {errors.modelo && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.apellido.message}
+                    {errors.modelo.message}
                   </p>
                 )}
               </div>
 
-              {/* Campo Cédula */}
+              {/* Campo Año */}
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700 mb-1">
-                  Cédula
+                  Año
                 </label>
                 <input
-                  type="text"
-                  {...register("cedula", {
-                    required: "La cédula es requerida.",
-                    pattern: {
-                      value: /^\d+$/,
-                      message: "Solo se permiten números.",
-                    },
-                  })}
-                  onKeyDown={handleNumericInput}
-                  className={`p-2 border rounded-md ${
-                    errors.cedula ? "border-red-500" : "border-gray-300"
-                  }`}
-                />
-                {errors.cedula && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.cedula.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Campo Fecha de Nacimiento */}
-              <div className="flex flex-col">
-                <label className="text-sm font-medium text-gray-700 mb-1">
-                  Fecha de Nacimiento
-                </label>
-                <input
-                  type="date"
-                  {...register("fechaNacimiento", {
-                    required: "La fecha de nacimiento es requerida.",
-                  })}
-                  className={`p-2 border rounded-md ${
-                    errors.fechaNacimiento
-                      ? "border-red-500"
-                      : "border-gray-300"
-                  }`}
-                />
-                {errors.fechaNacimiento && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.fechaNacimiento.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Campo Ciudad */}
-              <div className="flex flex-col">
-                <label className="text-sm font-medium text-gray-700 mb-1">
-                  Ciudad
-                </label>
-                <input
-                  type="text"
-                  {...register("ciudad", {
-                    required: "La ciudad es requerida.",
-                  })}
-                  className={`p-2 border rounded-md ${
-                    errors.ciudad ? "border-red-500" : "border-gray-300"
-                  }`}
-                />
-                {errors.ciudad && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.ciudad.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Campo Dirección */}
-              <div className="flex flex-col">
-                <label className="text-sm font-medium text-gray-700 mb-1">
-                  Dirección
-                </label>
-                <input
-                  type="text"
-                  {...register("direccion", {
-                    required: "La dirección es requerida.",
-                  })}
-                  className={`p-2 border rounded-md ${
-                    errors.direccion ? "border-red-500" : "border-gray-300"
-                  }`}
-                />
-                {errors.direccion && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.direccion.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Campo Teléfono */}
-              <div className="flex flex-col">
-                <label className="text-sm font-medium text-gray-700 mb-1">
-                  Teléfono
-                </label>
-                <input
-                  type="text"
-                  {...register("telefono", {
-                    required: "El teléfono es requerido.",
-                    pattern: {
-                      value: /^\d+$/,
-                      message: "Solo se permiten números.",
-                    },
-                  })}
-                  onKeyDown={handleNumericInput}
-                  className={`p-2 border rounded-md ${
-                    errors.telefono ? "border-red-500" : "border-gray-300"
-                  }`}
-                />
-                {errors.telefono && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.telefono.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Campo Email */}
-              <div className="flex flex-col">
-                <label className="text-sm font-medium text-gray-700 mb-1">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  {...register("email", {
-                    required: "El email es requerido.",
-                    pattern: {
-                      value: /^\S+@\S+$/i,
-                      message: "Formato de email inválido.",
+                  type="number"
+                  {...register("anio", {
+                    required: "El año es requerido.",
+                    min: { value: 1900, message: "Año inválido." },
+                    max: {
+                      value: new Date().getFullYear(),
+                      message: "Año no puede ser futuro.",
                     },
                   })}
                   className={`p-2 border rounded-md ${
-                    errors.email ? "border-red-500" : "border-gray-300"
+                    errors.anio ? "border-red-500" : "border-gray-300"
                   }`}
                 />
-                {errors.email && (
+                {errors.anio && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.email.message}
+                    {errors.anio.message}
                   </p>
                 )}
+              </div>
+
+              {/* Campo Placa */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Placa
+                </label>
+                <input
+                  type="text"
+                  {...register("placa", {
+                    required: "La placa es requerida.",
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.placa ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.placa && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.placa.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Campo Precio Diario */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">
+                  Precio Diario
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  {...register("precioDiario", {
+                    required: "El precio es requerido.",
+                    min: { value: 0, message: "El precio debe ser positivo." },
+                  })}
+                  className={`p-2 border rounded-md ${
+                    errors.precioDiario ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.precioDiario && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.precioDiario.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Campo Disponible */}
+              <div className="flex items-center gap-2 mt-6">
+                <input
+                  type="checkbox"
+                  {...register("disponible")}
+                  className="form-checkbox h-5 w-5 text-blue-600 rounded"
+                />
+                <label className="text-sm font-medium text-gray-700">
+                  Disponible
+                </label>
               </div>
 
               <div className="md:col-span-2 lg:col-span-3 flex justify-end gap-2 mt-4">
@@ -373,22 +290,25 @@ export default function EstudiantesModule() {
         </div>
       )}
 
-      {/* Tabla de Estudiantes */}
+      {/* Tabla de Vehículos */}
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-sm">
           <thead className="bg-gray-100 border-b">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Nombre
+                Marca
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Apellido
+                Modelo
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Cédula
+                Placa
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Email
+                Precio Diario
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                Disponible
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Acciones
@@ -396,30 +316,33 @@ export default function EstudiantesModule() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {estudiantes.map((estudiante) => (
-              <tr key={estudiante.id} className="hover:bg-gray-50">
+            {vehiculos.map((vehiculo) => (
+              <tr key={vehiculo.id} className="hover:bg-gray-50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {estudiante.nombre}
+                  {vehiculo.marca}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {estudiante.apellido}
+                  {vehiculo.modelo}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {estudiante.cedula}
+                  {vehiculo.placa}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                  {estudiante.email}
+                  ${vehiculo.precioDiario}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
+                  {vehiculo.disponible ? "Sí" : "No"}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <div className="flex gap-2">
                     <button
-                      onClick={() => handleEdit(estudiante)}
+                      onClick={() => handleEdit(vehiculo)}
                       className="text-blue-600 hover:text-blue-900 transition-colors"
                     >
                       <FaEdit />
                     </button>
                     <button
-                      onClick={() => handleDeleteClick(estudiante.id)}
+                      onClick={() => handleDeleteClick(vehiculo.id)}
                       className="text-red-600 hover:text-red-900 transition-colors"
                     >
                       <FaTrash />
@@ -442,7 +365,7 @@ export default function EstudiantesModule() {
                 Confirmar Eliminación
               </h3>
               <p className="text-gray-600 mb-4">
-                ¿Estás seguro de que quieres eliminar este estudiante?
+                ¿Estás seguro de que quieres eliminar este vehículo?
               </p>
               <div className="flex gap-4">
                 <button

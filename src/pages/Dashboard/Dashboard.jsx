@@ -2,14 +2,14 @@ import { useState } from "react";
 import { AiOutlineMenu, AiOutlineClose, AiOutlineLogout } from "react-icons/ai";
 import {
   FaUserCircle,
-  FaBook,
   FaUsers,
+  FaCar,
   FaClipboardList,
 } from "react-icons/fa";
 import storeAuth from "../../context/storeAuth.jsx";
-import MateriasModule from "../../components/MateriasModule.jsx";
-import EstudiantesModule from "../../components/EstudiantesModule.jsx";
-import MatriculasModule from "../../components/MatriculasModule.jsx";
+import ClientesModule from "../../components/ClientesModule.jsx";
+import VehiculosModule from "../../components/VehiculosModule.jsx";
+import ReservasModule from "../../components/ReservasModule.jsx";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -20,46 +20,48 @@ const WelcomeSection = ({ userName, setActiveModule }) => (
         ¡Bienvenido, {userName}! 👋
       </h2>
       <p className="text-gray-600">
-        Desde aquí puedes gestionar todos los módulos de tu aplicación.
+        Desde aquí puedes gestionar todos los aspectos del servicio de tickets.
       </p>
     </div>
 
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <div className="bg-white p-6 rounded-lg shadow-lg flex flex-col items-center text-center">
         <FaUsers className="text-blue-500 text-4xl mb-3" />
-        <h3 className="text-xl font-semibold mb-2">Crear Estudiante</h3>
+        <h3 className="text-xl font-semibold mb-2">Gestionar Clientes</h3>
         <p className="text-gray-600 mb-4 text-sm">
-          Añade nuevos estudiantes al sistema.
+          Añade, edita y consulta la información de tus clientes.
         </p>
         <button
-          onClick={() => setActiveModule("estudiantes")}
+          onClick={() => setActiveModule("clientes")}
           className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium"
         >
-          Ir a Estudiantes
+          Ir a Clientes
         </button>
       </div>
       <div className="bg-white p-6 rounded-lg shadow-lg flex flex-col items-center text-center">
-        <FaBook className="text-green-500 text-4xl mb-3" />
-        <h3 className="text-xl font-semibold mb-2">Crear Materia</h3>
-        <p className="text-gray-600 mb-4 text-sm">Registra nuevas materias.</p>
+        <FaCar className="text-green-500 text-4xl mb-3" />
+        <h3 className="text-xl font-semibold mb-2">Gestionar Vehículos</h3>
+        <p className="text-gray-600 mb-4 text-sm">
+          Registra y administra los vehículos de tu flota.
+        </p>
         <button
-          onClick={() => setActiveModule("materias")}
-          className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors font-medium"
+          onClick={() => setActiveModule("vehiculos")}
+          className="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors font-medium"
         >
-          Ir a Materias
+          Ir a Vehículos
         </button>
       </div>
       <div className="bg-white p-6 rounded-lg shadow-lg flex flex-col items-center text-center">
         <FaClipboardList className="text-purple-500 text-4xl mb-3" />
-        <h3 className="text-xl font-semibold mb-2">Registrar Matrícula</h3>
+        <h3 className="text-xl font-semibold mb-2">Registrar Reserva</h3>
         <p className="text-gray-600 mb-4 text-sm">
-          Inscribe estudiantes en materias.
+          Crea nuevas reservas para tus clientes.
         </p>
         <button
-          onClick={() => setActiveModule("matriculas")}
-          className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors font-medium"
+          onClick={() => setActiveModule("reservas")}
+          className="bg-purple-500 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors font-medium"
         >
-          Ir a Matrículas
+          Ir a Reservas
         </button>
       </div>
     </div>
@@ -80,12 +82,12 @@ export default function Dashboard() {
 
   const renderModule = () => {
     switch (activeModule) {
-      case "materias":
-        return <MateriasModule />;
-      case "estudiantes":
-        return <EstudiantesModule />;
-      case "matriculas":
-        return <MatriculasModule />;
+      case "clientes":
+        return <ClientesModule />;
+      case "vehiculos":
+        return <VehiculosModule />;
+      case "reservas":
+        return <ReservasModule />;
       default:
         return (
           <WelcomeSection
@@ -98,13 +100,13 @@ export default function Dashboard() {
 
   const menuItems = [
     { id: "welcome", label: "Inicio", icon: <FaUserCircle /> },
-    { id: "materias", label: "Materias", icon: <FaBook /> },
-    { id: "estudiantes", label: "Estudiantes", icon: <FaUsers /> },
-    { id: "matriculas", label: "Matrículas", icon: <FaClipboardList /> },
+    { id: "clientes", label: "Clientes", icon: <FaUsers /> },
+    { id: "vehiculos", label: "Vehículos", icon: <FaCar /> },
+    { id: "reservas", label: "Reservas", icon: <FaClipboardList /> },
   ];
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex min-h-screen bg-gray-100 font-sans">
       {/* Sidebar para desktop */}
       <aside className={`bg-gray-800 text-white w-64 p-6 hidden md:block`}>
         <div className="flex items-center gap-3 mb-8">
@@ -187,7 +189,7 @@ export default function Dashboard() {
             </nav>
             <button
               onClick={handleLogout}
-              className="mt-4 flex items-center gap-2 w-full text-left p-3 rounded-lg bg-red-600 hover:bg-red-700 transition-colors font-medium"
+              className="mt-4 flex items-center gap-2 w-full text-left p-3 rounded-lg bg-rose-500 hover:bg-rose-700 transition-colors font-medium"
             >
               <AiOutlineLogout />
               Cerrar sesión
