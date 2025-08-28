@@ -173,10 +173,13 @@ export default function ClientesModule() {
                   type="text"
                   {...register("nombre", {
                     required: "El nombre es requerido.",
+                    pattern: {
+                      value: /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/,
+                      message: "El nombre solo debe contener letras."
+                    }
                   })}
-                  className={`p-2 border rounded-md ${
-                    errors.nombre ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`p-2 border rounded-md ${errors.nombre ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.nombre && (
                   <p className="text-red-500 text-xs mt-1">
@@ -194,10 +197,13 @@ export default function ClientesModule() {
                   type="text"
                   {...register("apellido", {
                     required: "El apellido es requerido.",
+                    pattern: {
+                      value: /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/,
+                      message: "El apellido solo debe contener letras."
+                    }
                   })}
-                  className={`p-2 border rounded-md ${
-                    errors.apellido ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`p-2 border rounded-md ${errors.apellido ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.apellido && (
                   <p className="text-red-500 text-xs mt-1">
@@ -221,9 +227,8 @@ export default function ClientesModule() {
                     },
                   })}
                   onKeyDown={handleNumericInput}
-                  className={`p-2 border rounded-md ${
-                    errors.cedula ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`p-2 border rounded-md ${errors.cedula ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.cedula && (
                   <p className="text-red-500 text-xs mt-1">
@@ -242,11 +247,10 @@ export default function ClientesModule() {
                   {...register("fechaNacimiento", {
                     required: "La fecha de nacimiento es requerida.",
                   })}
-                  className={`p-2 border rounded-md ${
-                    errors.fechaNacimiento
-                      ? "border-red-500"
-                      : "border-gray-300"
-                  }`}
+                  className={`p-2 border rounded-md ${errors.fechaNacimiento
+                    ? "border-red-500"
+                    : "border-gray-300"
+                    }`}
                 />
                 {errors.fechaNacimiento && (
                   <p className="text-red-500 text-xs mt-1">
@@ -265,9 +269,8 @@ export default function ClientesModule() {
                   {...register("ciudad", {
                     required: "La ciudad es requerida.",
                   })}
-                  className={`p-2 border rounded-md ${
-                    errors.ciudad ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`p-2 border rounded-md ${errors.ciudad ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.ciudad && (
                   <p className="text-red-500 text-xs mt-1">
@@ -286,9 +289,8 @@ export default function ClientesModule() {
                   {...register("direccion", {
                     required: "La dirección es requerida.",
                   })}
-                  className={`p-2 border rounded-md ${
-                    errors.direccion ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`p-2 border rounded-md ${errors.direccion ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.direccion && (
                   <p className="text-red-500 text-xs mt-1">
@@ -312,9 +314,8 @@ export default function ClientesModule() {
                     },
                   })}
                   onKeyDown={handleNumericInput}
-                  className={`p-2 border rounded-md ${
-                    errors.telefono ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`p-2 border rounded-md ${errors.telefono ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.telefono && (
                   <p className="text-red-500 text-xs mt-1">
@@ -337,9 +338,8 @@ export default function ClientesModule() {
                       message: "Formato de email inválido.",
                     },
                   })}
-                  className={`p-2 border rounded-md ${
-                    errors.email ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`p-2 border rounded-md ${errors.email ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 {errors.email && (
                   <p className="text-red-500 text-xs mt-1">
